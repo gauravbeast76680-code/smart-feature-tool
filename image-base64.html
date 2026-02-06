@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image to Base64 - Smart Features</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #f43f5e;
+            --primary-dark: #e11d48;
+            --bg-dark: #0f0f23;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 70% 30%, rgba(244, 63, 94, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 20px;
+            margin-right: 16px;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 24px;
+            padding: 50px 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--bg-card);
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+        }
+
+        .upload-area.hidden {
+            display: none;
+        }
+
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            box-shadow: 0 8px 32px rgba(244, 63, 94, 0.3);
+        }
+
+        .upload-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .editor-container {
+            display: none;
+        }
+
+        .editor-container.active {
+            display: block;
+        }
+
+        .preview-card {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        #previewImage {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .image-stats {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            font-size: 12px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding-left: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .output-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .option-btn {
+            flex: 1;
+            padding: 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .option-btn:hover,
+        .option-btn.active {
+            border-color: var(--primary);
+            background: rgba(244, 63, 94, 0.1);
+        }
+
+        .output-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .output-textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 14px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 12px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            resize: vertical;
+            outline: none;
+            word-break: break-all;
+        }
+
+        .output-textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .output-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 8px 24px rgba(244, 63, 94, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .copied-toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .copied-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .new-btn {
+            width: 100%;
+            margin-top: 12px;
+            padding: 14px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .new-btn:hover {
+            border-color: var(--primary);
+            color: var(--text);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a href="index.html" class="back-btn">←</a>
+        <div class="header-title">
+            <div class="header-icon">🔐</div>
+            <h1>Image to Base64</h1>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">🔐</div>
+            <div class="upload-title">Select Image</div>
+            <div class="upload-text">Convert any image to Base64 string</div>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+
+        <div class="editor-container" id="editorContainer">
+            <div class="preview-card">
+                <img id="previewImage" src="" alt="Preview">
+                <div class="image-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Format</span>
+                        <span class="stat-value" id="imageFormat">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Size</span>
+                        <span class="stat-value" id="imageSize">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Dimensions</span>
+                        <span class="stat-value" id="imageDims">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">Output Format</div>
+            <div class="output-options">
+                <button class="option-btn active" onclick="setOutputFormat('data-uri', this)">Data URI</button>
+                <button class="option-btn" onclick="setOutputFormat('base64', this)">Base64 Only</button>
+                <button class="option-btn" onclick="setOutputFormat('html', this)">HTML Image</button>
+                <button class="option-btn" onclick="setOutputFormat('css', this)">CSS Background</button>
+            </div>
+
+            <div class="output-box">
+                <textarea class="output-textarea" id="outputText" readonly></textarea>
+                <div class="output-info">
+                    <span id="charCount">0 characters</span>
+                    <span id="base64Size">~0 KB</span>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="downloadAsText()">📄 Download .txt</button>
+                <button class="btn btn-primary" onclick="copyToClipboard()">📋 Copy</button>
+            </div>
+
+            <button class="new-btn" onclick="resetTool()">↺ Convert Another Image</button>
+        </div>
+    </div>
+
+    <div class="copied-toast" id="toast">Copied to clipboard!</div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const editorContainer = document.getElementById('editorContainer');
+        const previewImage = document.getElementById('previewImage');
+        const outputText = document.getElementById('outputText');
+
+        let base64Data = '';
+        let mimeType = '';
+        let outputFormat = 'data-uri';
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    base64Data = event.target.result;
+                    mimeType = file.type;
+
+                    previewImage.src = base64Data;
+
+                    const img = new Image();
+                    img.onload = () => {
+                        document.getElementById('imageDims').textContent = `${img.width}×${img.height}`;
+                    };
+                    img.src = base64Data;
+
+                    const ext = file.name.split('.').pop().toUpperCase();
+                    document.getElementById('imageFormat').textContent = ext;
+                    document.getElementById('imageSize').textContent = formatSize(file.size);
+
+                    uploadArea.classList.add('hidden');
+                    editorContainer.classList.add('active');
+
+                    updateOutput();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / 1048576).toFixed(1) + ' MB';
+        }
+
+        function setOutputFormat(format, btn) {
+            outputFormat = format;
+            document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            updateOutput();
+        }
+
+        function updateOutput() {
+            let output = '';
+            const pureBase64 = base64Data.split(',')[1];
+
+            switch (outputFormat) {
+                case 'data-uri':
+                    output = base64Data;
+                    break;
+                case 'base64':
+                    output = pureBase64;
+                    break;
+                case 'html':
+                    output = `<img src="${base64Data}" alt="Image" />`;
+                    break;
+                case 'css':
+                    output = `background-image: url('${base64Data}');`;
+                    break;
+            }
+
+            outputText.value = output;
+            document.getElementById('charCount').textContent = output.length.toLocaleString() + ' characters';
+            document.getElementById('base64Size').textContent = '~' + formatSize(output.length);
+        }
+
+        function copyToClipboard() {
+            outputText.select();
+            document.execCommand('copy');
+
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        function downloadAsText() {
+            const blob = new Blob([outputText.value], { type: 'text/plain' });
+            const link = document.createElement('a');
+            link.download = 'base64-image.txt';
+            link.href = URL.createObjectURL(blob);
+            link.click();
+        }
+
+        function resetTool() {
+            uploadArea.classList.remove('hidden');
+            editorContainer.classList.remove('active');
+            fileInput.value = '';
+            base64Data = '';
+        }
+    </script>
+</body>
+
+</html>

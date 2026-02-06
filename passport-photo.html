@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passport Photo - Smart Features</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --bg-dark: #0f0f23;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 20px;
+            margin-right: 16px;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 24px;
+            padding: 50px 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--bg-card);
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .upload-area.hidden {
+            display: none;
+        }
+
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            box-shadow: 0 8px 32px rgba(99, 102, 241, 0.3);
+        }
+
+        .upload-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .editor-container {
+            display: none;
+        }
+
+        .editor-container.active {
+            display: block;
+        }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .preview-card {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 16px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .preview-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .preview-card img,
+        .preview-card canvas {
+            max-width: 100%;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+
+        .size-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .size-option {
+            padding: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .size-option:hover,
+        .size-option.active {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .size-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .size-dim {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .options-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option-group {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .option-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 14px;
+            font-family: inherit;
+            cursor: pointer;
+            outline: none;
+        }
+
+        select:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a href="index.html" class="back-btn">←</a>
+        <div class="header-title">
+            <div class="header-icon">🪪</div>
+            <h1>Passport Photo</h1>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">🪪</div>
+            <div class="upload-title">Select Photo</div>
+            <div class="upload-text">Choose a face photo for passport</div>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+
+        <div class="editor-container" id="editorContainer">
+            <div class="preview-grid">
+                <div class="preview-card">
+                    <div class="preview-label">Original</div>
+                    <img id="originalPreview" src="" alt="Original">
+                </div>
+                <div class="preview-card">
+                    <div class="preview-label">Output</div>
+                    <canvas id="outputCanvas"></canvas>
+                </div>
+            </div>
+
+            <div class="section-title">Photo Size</div>
+            <div class="size-options">
+                <div class="size-option active" data-w="35" data-h="45" onclick="selectSize(this)">
+                    <div class="size-name">Standard</div>
+                    <div class="size-dim">35 × 45 mm</div>
+                </div>
+                <div class="size-option" data-w="51" data-h="51" onclick="selectSize(this)">
+                    <div class="size-name">US Passport</div>
+                    <div class="size-dim">2 × 2 inch</div>
+                </div>
+                <div class="size-option" data-w="35" data-h="35" onclick="selectSize(this)">
+                    <div class="size-name">India Visa</div>
+                    <div class="size-dim">35 × 35 mm</div>
+                </div>
+                <div class="size-option" data-w="33" data-h="48" onclick="selectSize(this)">
+                    <div class="size-name">UK Passport</div>
+                    <div class="size-dim">33 × 48 mm</div>
+                </div>
+            </div>
+
+            <div class="section-title">Options</div>
+            <div class="options-row">
+                <div class="option-group">
+                    <label class="option-label">Copies</label>
+                    <select id="copies">
+                        <option value="1">1 Photo</option>
+                        <option value="2">2 Photos</option>
+                        <option value="4" selected>4 Photos</option>
+                        <option value="6">6 Photos</option>
+                        <option value="8">8 Photos</option>
+                    </select>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Layout</label>
+                    <select id="layout">
+                        <option value="single">Single Photo</option>
+                        <option value="sheet" selected>Print Sheet (4×6)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn" onclick="generatePassportPhoto()">💾 Save Passport Photo</button>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const editorContainer = document.getElementById('editorContainer');
+        const originalPreview = document.getElementById('originalPreview');
+        const outputCanvas = document.getElementById('outputCanvas');
+        const ctx = outputCanvas.getContext('2d');
+
+        let originalImage = null;
+        let photoWidth = 35;
+        let photoHeight = 45;
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    originalImage = new Image();
+                    originalImage.onload = () => {
+                        uploadArea.classList.add('hidden');
+                        editorContainer.classList.add('active');
+                        originalPreview.src = event.target.result;
+                        updatePreview();
+                    };
+                    originalImage.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function selectSize(el) {
+            document.querySelectorAll('.size-option').forEach(o => o.classList.remove('active'));
+            el.classList.add('active');
+            photoWidth = parseInt(el.dataset.w);
+            photoHeight = parseInt(el.dataset.h);
+            updatePreview();
+        }
+
+        function updatePreview() {
+            if (!originalImage) return;
+
+            const dpi = 300;
+            const pxWidth = Math.round(photoWidth * dpi / 25.4);
+            const pxHeight = Math.round(photoHeight * dpi / 25.4);
+
+            outputCanvas.width = pxWidth;
+            outputCanvas.height = pxHeight;
+
+            // Draw centered/cropped image
+            const srcRatio = originalImage.width / originalImage.height;
+            const targetRatio = pxWidth / pxHeight;
+
+            let sx, sy, sw, sh;
+
+            if (srcRatio > targetRatio) {
+                sh = originalImage.height;
+                sw = sh * targetRatio;
+                sx = (originalImage.width - sw) / 2;
+                sy = 0;
+            } else {
+                sw = originalImage.width;
+                sh = sw / targetRatio;
+                sx = 0;
+                sy = (originalImage.height - sh) / 2;
+            }
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, pxWidth, pxHeight);
+            ctx.drawImage(originalImage, sx, sy, sw, sh, 0, 0, pxWidth, pxHeight);
+        }
+
+        function generatePassportPhoto() {
+            const copies = parseInt(document.getElementById('copies').value);
+            const layout = document.getElementById('layout').value;
+
+            if (layout === 'single') {
+                const link = document.createElement('a');
+                link.download = 'passport-photo.jpg';
+                link.href = outputCanvas.toDataURL('image/jpeg', 0.95);
+                link.click();
+            } else {
+                // Create 4x6 inch print sheet
+                const sheetCanvas = document.createElement('canvas');
+                const sheetCtx = sheetCanvas.getContext('2d');
+
+                const dpi = 300;
+                sheetCanvas.width = 6 * dpi; // 6 inches
+                sheetCanvas.height = 4 * dpi; // 4 inches
+
+                sheetCtx.fillStyle = '#ffffff';
+                sheetCtx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
+
+                const photoW = Math.round(photoWidth * dpi / 25.4);
+                const photoH = Math.round(photoHeight * dpi / 25.4);
+                const padding = 20;
+
+                const cols = Math.floor(sheetCanvas.width / (photoW + padding));
+                const rows = Math.floor(sheetCanvas.height / (photoH + padding));
+
+                const startX = (sheetCanvas.width - (cols * (photoW + padding) - padding)) / 2;
+                const startY = (sheetCanvas.height - (rows * (photoH + padding) - padding)) / 2;
+
+                let count = 0;
+                for (let row = 0; row < rows && count < copies; row++) {
+                    for (let col = 0; col < cols && count < copies; col++) {
+                        const x = startX + col * (photoW + padding);
+                        const y = startY + row * (photoH + padding);
+                        sheetCtx.drawImage(outputCanvas, x, y);
+                        count++;
+                    }
+                }
+
+                const link = document.createElement('a');
+                link.download = 'passport-photos-sheet.jpg';
+                link.href = sheetCanvas.toDataURL('image/jpeg', 0.95);
+                link.click();
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Cropper - Smart Features</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #f59e0b;
+            --primary-dark: #d97706;
+            --bg-dark: #0f0f23;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 50% 30%, rgba(245, 158, 11, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 20px;
+            margin-right: 16px;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 24px;
+            padding: 50px 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--bg-card);
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .upload-area.hidden {
+            display: none;
+        }
+
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            box-shadow: 0 8px 32px rgba(245, 158, 11, 0.3);
+        }
+
+        .upload-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .editor-container {
+            display: none;
+        }
+
+        .editor-container.active {
+            display: block;
+        }
+
+        .crop-wrapper {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .crop-container {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        #sourceImage {
+            max-width: 100%;
+            display: block;
+            margin: 0 auto;
+            border-radius: 8px;
+        }
+
+        .crop-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            pointer-events: none;
+        }
+
+        .crop-box {
+            position: absolute;
+            border: 2px solid var(--primary);
+            background: transparent;
+            cursor: move;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+        }
+
+        .crop-handle {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .crop-handle.tl {
+            top: 0;
+            left: 0;
+            cursor: nwse-resize;
+        }
+
+        .crop-handle.tr {
+            top: 0;
+            right: 0;
+            transform: translate(50%, -50%);
+            cursor: nesw-resize;
+        }
+
+        .crop-handle.bl {
+            bottom: 0;
+            left: 0;
+            transform: translate(-50%, 50%);
+            cursor: nesw-resize;
+        }
+
+        .crop-handle.br {
+            bottom: 0;
+            right: 0;
+            transform: translate(50%, 50%);
+            cursor: nwse-resize;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+
+        .ratio-options {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .ratio-btn {
+            padding: 12px 18px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .ratio-btn:hover,
+        .ratio-btn.active {
+            background: rgba(245, 158, 11, 0.2);
+            border-color: var(--primary);
+        }
+
+        .crop-info {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        .info-item {
+            flex: 1;
+        }
+
+        .info-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 18px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 8px 24px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a href="index.html" class="back-btn">←</a>
+        <div class="header-title">
+            <div class="header-icon">✂️</div>
+            <h1>Image Cropper</h1>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">✂️</div>
+            <div class="upload-title">Select Image</div>
+            <div class="upload-text">Tap to choose a photo to crop</div>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+
+        <div class="editor-container" id="editorContainer">
+            <div class="crop-wrapper">
+                <div class="crop-container" id="cropContainer">
+                    <img id="sourceImage" src="" alt="Source">
+                    <div class="crop-box" id="cropBox">
+                        <div class="crop-handle tl" data-handle="tl"></div>
+                        <div class="crop-handle tr" data-handle="tr"></div>
+                        <div class="crop-handle bl" data-handle="bl"></div>
+                        <div class="crop-handle br" data-handle="br"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">Aspect Ratio</div>
+            <div class="ratio-options">
+                <button class="ratio-btn active" onclick="setRatio('free', this)">Free</button>
+                <button class="ratio-btn" onclick="setRatio('1:1', this)">1:1</button>
+                <button class="ratio-btn" onclick="setRatio('4:3', this)">4:3</button>
+                <button class="ratio-btn" onclick="setRatio('16:9', this)">16:9</button>
+                <button class="ratio-btn" onclick="setRatio('3:2', this)">3:2</button>
+                <button class="ratio-btn" onclick="setRatio('9:16', this)">9:16</button>
+            </div>
+
+            <div class="crop-info">
+                <div class="info-item">
+                    <div class="info-label">Width</div>
+                    <div class="info-value" id="cropWidth">0</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Height</div>
+                    <div class="info-value" id="cropHeight">0</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Ratio</div>
+                    <div class="info-value" id="cropRatio">Free</div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="resetCrop()">Reset</button>
+                <button class="btn btn-primary" onclick="downloadCropped()">💾 Save Cropped</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const editorContainer = document.getElementById('editorContainer');
+        const sourceImage = document.getElementById('sourceImage');
+        const cropBox = document.getElementById('cropBox');
+        const cropContainer = document.getElementById('cropContainer');
+
+        let originalImage = null;
+        let currentRatio = 'free';
+        let isDragging = false;
+        let isResizing = false;
+        let activeHandle = null;
+        let startX, startY, startLeft, startTop, startWidth, startHeight;
+        let imageRect = null;
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    originalImage = new Image();
+                    originalImage.onload = () => {
+                        uploadArea.classList.add('hidden');
+                        editorContainer.classList.add('active');
+                        sourceImage.src = event.target.result;
+                        setTimeout(initCropBox, 100);
+                    };
+                    originalImage.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function initCropBox() {
+            imageRect = sourceImage.getBoundingClientRect();
+            const containerRect = cropContainer.getBoundingClientRect();
+
+            const offsetX = sourceImage.offsetLeft;
+            const offsetY = sourceImage.offsetTop;
+
+            const boxSize = Math.min(sourceImage.offsetWidth, sourceImage.offsetHeight) * 0.7;
+
+            cropBox.style.width = boxSize + 'px';
+            cropBox.style.height = boxSize + 'px';
+            cropBox.style.left = offsetX + (sourceImage.offsetWidth - boxSize) / 2 + 'px';
+            cropBox.style.top = offsetY + (sourceImage.offsetHeight - boxSize) / 2 + 'px';
+
+            updateInfo();
+        }
+
+        cropBox.addEventListener('mousedown', handleMouseDown);
+        cropBox.addEventListener('touchstart', handleTouchStart);
+        document.addEventListener('mousemove', handleMouseMove);
+        document.addEventListener('touchmove', handleTouchMove);
+        document.addEventListener('mouseup', handleMouseUp);
+        document.addEventListener('touchend', handleMouseUp);
+
+        function handleMouseDown(e) {
+            if (e.target.classList.contains('crop-handle')) {
+                isResizing = true;
+                activeHandle = e.target.dataset.handle;
+            } else {
+                isDragging = true;
+            }
+            startX = e.clientX || e.touches?.[0]?.clientX;
+            startY = e.clientY || e.touches?.[0]?.clientY;
+            startLeft = cropBox.offsetLeft;
+            startTop = cropBox.offsetTop;
+            startWidth = cropBox.offsetWidth;
+            startHeight = cropBox.offsetHeight;
+            e.preventDefault();
+        }
+
+        function handleTouchStart(e) {
+            handleMouseDown({ ...e, clientX: e.touches[0].clientX, clientY: e.touches[0].clientY, target: e.target });
+        }
+
+        function handleMouseMove(e) {
+            if (!isDragging && !isResizing) return;
+
+            const clientX = e.clientX || e.touches?.[0]?.clientX;
+            const clientY = e.clientY || e.touches?.[0]?.clientY;
+            const dx = clientX - startX;
+            const dy = clientY - startY;
+
+            if (isDragging) {
+                let newLeft = startLeft + dx;
+                let newTop = startTop + dy;
+
+                const minLeft = sourceImage.offsetLeft;
+                const minTop = sourceImage.offsetTop;
+                const maxLeft = minLeft + sourceImage.offsetWidth - cropBox.offsetWidth;
+                const maxTop = minTop + sourceImage.offsetHeight - cropBox.offsetHeight;
+
+                newLeft = Math.max(minLeft, Math.min(maxLeft, newLeft));
+                newTop = Math.max(minTop, Math.min(maxTop, newTop));
+
+                cropBox.style.left = newLeft + 'px';
+                cropBox.style.top = newTop + 'px';
+            } else if (isResizing) {
+                let newWidth = startWidth;
+                let newHeight = startHeight;
+                let newLeft = startLeft;
+                let newTop = startTop;
+
+                if (activeHandle.includes('r')) newWidth = startWidth + dx;
+                if (activeHandle.includes('l')) { newWidth = startWidth - dx; newLeft = startLeft + dx; }
+                if (activeHandle.includes('b')) newHeight = startHeight + dy;
+                if (activeHandle.includes('t')) { newHeight = startHeight - dy; newTop = startTop + dy; }
+
+                if (currentRatio !== 'free') {
+                    const [rw, rh] = currentRatio.split(':').map(Number);
+                    const ratio = rw / rh;
+                    if (activeHandle.includes('r') || activeHandle.includes('l')) {
+                        newHeight = newWidth / ratio;
+                    } else {
+                        newWidth = newHeight * ratio;
+                    }
+                }
+
+                newWidth = Math.max(50, newWidth);
+                newHeight = Math.max(50, newHeight);
+
+                cropBox.style.width = newWidth + 'px';
+                cropBox.style.height = newHeight + 'px';
+                if (activeHandle.includes('l')) cropBox.style.left = newLeft + 'px';
+                if (activeHandle.includes('t')) cropBox.style.top = newTop + 'px';
+            }
+
+            updateInfo();
+        }
+
+        function handleTouchMove(e) {
+            handleMouseMove({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY });
+        }
+
+        function handleMouseUp() {
+            isDragging = false;
+            isResizing = false;
+            activeHandle = null;
+        }
+
+        function setRatio(ratio, btn) {
+            currentRatio = ratio;
+            document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('cropRatio').textContent = ratio === 'free' ? 'Free' : ratio;
+
+            if (ratio !== 'free') {
+                const [rw, rh] = ratio.split(':').map(Number);
+                const targetRatio = rw / rh;
+                const currentWidth = cropBox.offsetWidth;
+                const newHeight = currentWidth / targetRatio;
+                cropBox.style.height = newHeight + 'px';
+                updateInfo();
+            }
+        }
+
+        function updateInfo() {
+            const scaleX = originalImage.width / sourceImage.offsetWidth;
+            const scaleY = originalImage.height / sourceImage.offsetHeight;
+
+            const realWidth = Math.round(cropBox.offsetWidth * scaleX);
+            const realHeight = Math.round(cropBox.offsetHeight * scaleY);
+
+            document.getElementById('cropWidth').textContent = realWidth + 'px';
+            document.getElementById('cropHeight').textContent = realHeight + 'px';
+        }
+
+        function resetCrop() {
+            currentRatio = 'free';
+            document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('.ratio-btn').classList.add('active');
+            document.getElementById('cropRatio').textContent = 'Free';
+            initCropBox();
+        }
+
+        function downloadCropped() {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            const scaleX = originalImage.width / sourceImage.offsetWidth;
+            const scaleY = originalImage.height / sourceImage.offsetHeight;
+
+            const cropX = (cropBox.offsetLeft - sourceImage.offsetLeft) * scaleX;
+            const cropY = (cropBox.offsetTop - sourceImage.offsetTop) * scaleY;
+            const cropW = cropBox.offsetWidth * scaleX;
+            const cropH = cropBox.offsetHeight * scaleY;
+
+            canvas.width = cropW;
+            canvas.height = cropH;
+
+            ctx.drawImage(originalImage, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+            const link = document.createElement('a');
+            link.download = 'cropped-image.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+    </script>
+</body>
+
+</html>

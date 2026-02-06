@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Features - Premium Tools</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --bg-dark: #0f0f23;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(6, 182, 212, 0.08) 0%, transparent 40%);
+            animation: bgMove 20s ease-in-out infinite;
+        }
+
+        @keyframes bgMove {
+
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            33% {
+                transform: translate(2%, 2%) rotate(1deg);
+            }
+
+            66% {
+                transform: translate(-1%, 1%) rotate(-1deg);
+            }
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px 24px;
+            position: relative;
+        }
+
+        .logo-container {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 8px 32px rgba(99, 102, 241, 0.3);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, rgba(255, 255, 255, 0.8) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 0 16px 40px;
+        }
+
+        .category {
+            margin-bottom: 28px;
+        }
+
+        .category-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            padding-left: 4px;
+        }
+
+        .category-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .category-text {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .tool-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px 10px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        }
+
+        .tool-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .tool-card:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+
+        .tool-icon-wrapper {
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 10px;
+            position: relative;
+        }
+
+        .tool-icon {
+            width: 100%;
+            height: 100%;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tool-icon-glow {
+            position: absolute;
+            inset: -3px;
+            border-radius: 17px;
+            opacity: 0.35;
+            filter: blur(10px);
+            z-index: 0;
+        }
+
+        .tool-name {
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        /* Category Colors */
+        .cat-image .category-dot {
+            background: #3b82f6;
+        }
+
+        .cat-pdf .category-dot {
+            background: #ef4444;
+        }
+
+        .cat-convert .category-dot {
+            background: #10b981;
+        }
+
+        /* Tool Icon Colors */
+        .tool-card[data-tool="photo-editor"] .tool-icon {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        }
+
+        .tool-card[data-tool="photo-editor"] .tool-icon-glow {
+            background: #3b82f6;
+        }
+
+        .tool-card[data-tool="image-enhance"] .tool-icon {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+        }
+
+        .tool-card[data-tool="image-enhance"] .tool-icon-glow {
+            background: #8b5cf6;
+        }
+
+        .tool-card[data-tool="bg-remover"] .tool-icon {
+            background: linear-gradient(135deg, #ec4899, #be185d);
+        }
+
+        .tool-card[data-tool="bg-remover"] .tool-icon-glow {
+            background: #ec4899;
+        }
+
+        .tool-card[data-tool="resize"] .tool-icon {
+            background: linear-gradient(135deg, #06b6d4, #0891b2);
+        }
+
+        .tool-card[data-tool="resize"] .tool-icon-glow {
+            background: #06b6d4;
+        }
+
+        .tool-card[data-tool="crop"] .tool-icon {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .tool-card[data-tool="crop"] .tool-icon-glow {
+            background: #f59e0b;
+        }
+
+        .tool-card[data-tool="passport"] .tool-icon {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+        }
+
+        .tool-card[data-tool="passport"] .tool-icon-glow {
+            background: #6366f1;
+        }
+
+        .tool-card[data-tool="converter"] .tool-icon {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .tool-card[data-tool="converter"] .tool-icon-glow {
+            background: #10b981;
+        }
+
+        .tool-card[data-tool="base64"] .tool-icon {
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+        }
+
+        .tool-card[data-tool="base64"] .tool-icon-glow {
+            background: #f43f5e;
+        }
+
+        .tool-card[data-tool="text-pdf"] .tool-icon {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+        }
+
+        .tool-card[data-tool="text-pdf"] .tool-icon-glow {
+            background: #22c55e;
+        }
+
+        .tool-card[data-tool="image-pdf"] .tool-icon {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+        }
+
+        .tool-card[data-tool="image-pdf"] .tool-icon-glow {
+            background: #f97316;
+        }
+
+        .tool-card[data-tool="compress-pdf"] .tool-icon {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .tool-card[data-tool="compress-pdf"] .tool-icon-glow {
+            background: #ef4444;
+        }
+
+        .tool-card[data-tool="pdf-text"] .tool-icon {
+            background: linear-gradient(135deg, #a855f7, #9333ea);
+        }
+
+        .tool-card[data-tool="pdf-text"] .tool-icon-glow {
+            background: #a855f7;
+        }
+
+        .tool-card[data-tool="word-pdf"] .tool-icon {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        }
+
+        .tool-card[data-tool="word-pdf"] .tool-icon-glow {
+            background: #2563eb;
+        }
+
+        .tool-card[data-tool="excel-pdf"] .tool-icon {
+            background: linear-gradient(135deg, #059669, #047857);
+        }
+
+        .tool-card[data-tool="excel-pdf"] .tool-icon-glow {
+            background: #059669;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 11px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tool-card {
+            animation: fadeInUp 0.4s ease-out forwards;
+            opacity: 0;
+        }
+
+        .tool-card:nth-child(1) {
+            animation-delay: 0.05s;
+        }
+
+        .tool-card:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .tool-card:nth-child(3) {
+            animation-delay: 0.15s;
+        }
+
+        .tool-card:nth-child(4) {
+            animation-delay: 0.2s;
+        }
+
+        .tool-card:nth-child(5) {
+            animation-delay: 0.25s;
+        }
+
+        .tool-card:nth-child(6) {
+            animation-delay: 0.3s;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-animation"></div>
+
+    <header class="header">
+        <div class="logo-container">
+            <div class="logo-icon">⚡</div>
+            <h1>Smart Features</h1>
+        </div>
+        <p>Premium tools at your fingertips</p>
+    </header>
+
+    <div class="container">
+        <!-- Image Tools -->
+        <div class="category cat-image">
+            <div class="category-label">
+                <div class="category-dot"></div>
+                <span class="category-text">Image Tools</span>
+            </div>
+            <div class="tools-grid">
+                <a href="photo-editor.html" class="tool-card" data-tool="photo-editor">
+                    <div class="tool-icon-wrapper">
+                        <div class="tool-icon-glow"></div>
+                        <div class="tool-icon">📷</div>
+                    </div>
+                    <div class="tool-name">Photo Editor</div>
+                </a>
+                <a href="image-enhance.html" class="tool-card" data-tool="image-enhance">
+                    <div class="tool-icon-wrapper">
+                        <div class="tool-icon-glow"></div>
+                        <div class="tool-icon">✨</div>
+                    </div>
+                    <div class="tool-name">Enhance</div>
+                </a>
+                <a href="bg-remover.html" class="tool-card" data-tool="bg-remover">
+                    <div class="tool-icon-wrapper">
+                        <div class="tool-icon-glow"></div>
+                        <div class="tool-icon">🎭</div>
+                    </div>
+                    <div class="tool-name">BG Remove</div>
+                </a>
+                <a href="resize.html" class="tool-card" data-tool="resize">
+                    <div class="tool-icon-wrapper">
+                        <div class="tool-icon-glow"></div>
+                        <div class="tool-icon">📐</div>
+                    </div>
+                    <div class="tool-name">Resize</div>
+                </a>
+                <a href="image-cropper.html" class="tool-card" data-tool="crop">
+                    <div class="tool-icon-wrapper">
+                        <div class="tool-icon-glow"></div>
+                        <div class="tool-icon">✂️</div>
+                    </div>
+                    <div class="tool-name">Cropper</div>
+                </a>
+                <a href="passport-photo.html" class="tool-card" data-tool="passport">
+                    <div class="tool-icon-wrapper">
+                        <div class="tool-icon-glow"></div>
+                        <div class="tool-icon">🪪</div>
+                    </div>
+                    <div class="tool-name">Passport</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Converter Tools -->
+        <div class="category cat-convert">
+            <div class="category-label">
+                <div class="category-dot"></div>
+                <span class="category-text">Converters</span>
+            </div>
+            <div class="tools-grid">
+                <a href="image-converter.html" class="tool-card" data-tool="converter">
+                    <div class="tool-icon-wrapper">
+                        <div class="tool-icon-glow"></div>
+                        <div class="tool-icon">🔄</div>
+                    </div>
+                    <div class="tool-name">Image Convert</div>
+                </a>
+                <a href="image-base64.html" class="tool-card" data-tool="base64">
+                    <div class="tool-icon-wrapper">
+                        <div class="tool-icon-glow"></div>
+                        <div class="tool-icon">🔐</div>
+                    </div>
+                    <div class="tool-name">Base64</div>
+                </a>
+                <a href="word-to-pdf.html" class="tool-card" data-tool="word-pdf">
+                    <div class="tool-icon-wrapper">
+                        <div class="tool-icon-glow"></div>
+                        <div class="tool-icon">📝</div>
+                    </div>
+                    <div class="tool-name">Word→PDF</div>
+                </a>
+                <a href="excel-to-pdf.html" class="tool-card" data-tool="excel-pdf">
+                    <div class="tool-icon-wrapper">
+                        <div class="tool-icon-glow"></div>
+                        <div class="tool-icon">📊</div>
+                    </div>
+                    <div class="tool-name">Excel→PDF</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- PDF Tools -->
+        <div class="category cat-pdf">
+            <div class="category-label">
+                <div class="category-dot"></div>
+                <span class="category-text">PDF Tools</span>
+            </div>
+            <div class="tools-grid">
+                <a href="text-to-pdf.html" class="tool-card" data-tool="text-pdf">
+                    <div class="tool-icon-wrapper">
+                        <div class="tool-icon-glow"></div>
+                        <div class="tool-icon">📄</div>
+                    </div>
+                    <div class="tool-name">Text→PDF</div>
+                </a>
+                <a href="image-to-pdf.html" class="tool-card" data-tool="image-pdf">
+                    <div class="tool-icon-wrapper">
+                        <div class="tool-icon-glow"></div>
+                        <div class="tool-icon">🖼️</div>
+                    </div>
+                    <div class="tool-name">Image→PDF</div>
+                </a>
+                <a href="compress-pdf.html" class="tool-card" data-tool="compress-pdf">
+                    <div class="tool-icon-wrapper">
+                        <div class="tool-icon-glow"></div>
+                        <div class="tool-icon">🗜️</div>
+                    </div>
+                    <div class="tool-name">Compress</div>
+                </a>
+                <a href="pdf-to-text.html" class="tool-card" data-tool="pdf-text">
+                    <div class="tool-icon-wrapper">
+                        <div class="tool-icon-glow"></div>
+                        <div class="tool-icon">📋</div>
+                    </div>
+                    <div class="tool-name">PDF→Text</div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        ⚡ Smart Features
+    </footer>
+</body>
+
+</html>

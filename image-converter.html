@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Converter - Smart Features</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --bg-dark: #0f0f23;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 30% 70%, rgba(16, 185, 129, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 20px;
+            margin-right: 16px;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 24px;
+            padding: 50px 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--bg-card);
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+        }
+
+        .upload-area.hidden {
+            display: none;
+        }
+
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
+        }
+
+        .upload-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .editor-container {
+            display: none;
+        }
+
+        .editor-container.active {
+            display: block;
+        }
+
+        .preview-card {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        #previewImage {
+            max-width: 100%;
+            max-height: 180px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .file-info {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            font-size: 13px;
+        }
+
+        .file-info-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .file-info-label {
+            color: var(--text-secondary);
+            font-size: 11px;
+            margin-bottom: 2px;
+        }
+
+        .file-info-value {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+
+        .format-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .format-btn {
+            padding: 16px 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .format-btn:hover,
+        .format-btn.active {
+            border-color: var(--primary);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .format-icon {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .format-name {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .format-ext {
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .control-group {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .control-label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .control-value {
+            font-size: 14px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            cursor: pointer;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .converted-info {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .converted-info.show {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a href="index.html" class="back-btn">←</a>
+        <div class="header-title">
+            <div class="header-icon">🔄</div>
+            <h1>Image Converter</h1>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">🔄</div>
+            <div class="upload-title">Select Image</div>
+            <div class="upload-text">JPG, PNG, WEBP, GIF supported</div>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+
+        <div class="editor-container" id="editorContainer">
+            <div class="preview-card">
+                <img id="previewImage" src="" alt="Preview">
+                <div class="file-info">
+                    <div class="file-info-item">
+                        <span class="file-info-label">Format</span>
+                        <span class="file-info-value" id="currentFormat">-</span>
+                    </div>
+                    <div class="file-info-item">
+                        <span class="file-info-label">Size</span>
+                        <span class="file-info-value" id="currentSize">-</span>
+                    </div>
+                    <div class="file-info-item">
+                        <span class="file-info-label">Dimensions</span>
+                        <span class="file-info-value" id="currentDims">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">Convert To</div>
+            <div class="format-grid">
+                <button class="format-btn" onclick="selectFormat('jpeg', this)">
+                    <div class="format-icon">📷</div>
+                    <div class="format-name">JPEG</div>
+                    <div class="format-ext">.jpg</div>
+                </button>
+                <button class="format-btn" onclick="selectFormat('png', this)">
+                    <div class="format-icon">🖼️</div>
+                    <div class="format-name">PNG</div>
+                    <div class="format-ext">.png</div>
+                </button>
+                <button class="format-btn active" onclick="selectFormat('webp', this)">
+                    <div class="format-icon">🌐</div>
+                    <div class="format-name">WebP</div>
+                    <div class="format-ext">.webp</div>
+                </button>
+                <button class="format-btn" onclick="selectFormat('gif', this)">
+                    <div class="format-icon">🎞️</div>
+                    <div class="format-name">GIF</div>
+                    <div class="format-ext">.gif</div>
+                </button>
+                <button class="format-btn" onclick="selectFormat('bmp', this)">
+                    <div class="format-icon">🗺️</div>
+                    <div class="format-name">BMP</div>
+                    <div class="format-ext">.bmp</div>
+                </button>
+                <button class="format-btn" onclick="selectFormat('ico', this)">
+                    <div class="format-icon">⭐</div>
+                    <div class="format-name">ICO</div>
+                    <div class="format-ext">.ico</div>
+                </button>
+            </div>
+
+            <div class="control-group" id="qualityControl">
+                <div class="control-header">
+                    <span class="control-label">Quality</span>
+                    <span class="control-value" id="qualityValue">85%</span>
+                </div>
+                <input type="range" id="quality" min="10" max="100" value="85" oninput="updateQuality()">
+            </div>
+
+            <div class="converted-info" id="convertedInfo">
+                <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 4px;">Estimated Size</div>
+                <div style="font-size: 20px; font-weight: 700; color: var(--primary);" id="estimatedSize">~0 KB</div>
+            </div>
+
+            <button class="btn" onclick="convertAndDownload()">💾 Convert & Download</button>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const editorContainer = document.getElementById('editorContainer');
+        const previewImage = document.getElementById('previewImage');
+
+        let originalImage = null;
+        let originalFile = null;
+        let selectedFormat = 'webp';
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                originalFile = file;
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    originalImage = new Image();
+                    originalImage.onload = () => {
+                        uploadArea.classList.add('hidden');
+                        editorContainer.classList.add('active');
+                        previewImage.src = event.target.result;
+
+                        const ext = file.name.split('.').pop().toUpperCase();
+                        document.getElementById('currentFormat').textContent = ext;
+                        document.getElementById('currentSize').textContent = formatSize(file.size);
+                        document.getElementById('currentDims').textContent = `${originalImage.width}×${originalImage.height}`;
+
+                        updateEstimate();
+                    };
+                    originalImage.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / 1048576).toFixed(1) + ' MB';
+        }
+
+        function selectFormat(format, btn) {
+            selectedFormat = format;
+            document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const qualityControl = document.getElementById('qualityControl');
+            if (format === 'png' || format === 'gif' || format === 'bmp' || format === 'ico') {
+                qualityControl.style.opacity = '0.5';
+            } else {
+                qualityControl.style.opacity = '1';
+            }
+
+            updateEstimate();
+        }
+
+        function updateQuality() {
+            document.getElementById('qualityValue').textContent = document.getElementById('quality').value + '%';
+            updateEstimate();
+        }
+
+        function updateEstimate() {
+            const quality = parseInt(document.getElementById('quality').value) / 100;
+            let estimatedBytes = originalImage.width * originalImage.height * 3;
+
+            switch (selectedFormat) {
+                case 'jpeg':
+                    estimatedBytes *= quality * 0.15;
+                    break;
+                case 'webp':
+                    estimatedBytes *= quality * 0.1;
+                    break;
+                case 'png':
+                    estimatedBytes *= 0.5;
+                    break;
+                case 'gif':
+                    estimatedBytes *= 0.3;
+                    break;
+                default:
+                    estimatedBytes *= 0.4;
+            }
+
+            document.getElementById('estimatedSize').textContent = '~' + formatSize(estimatedBytes);
+            document.getElementById('convertedInfo').classList.add('show');
+        }
+
+        function convertAndDownload() {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = originalImage.width;
+            canvas.height = originalImage.height;
+
+            if (selectedFormat === 'jpeg') {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            ctx.drawImage(originalImage, 0, 0);
+
+            const quality = parseInt(document.getElementById('quality').value) / 100;
+            let mimeType = 'image/' + selectedFormat;
+            if (selectedFormat === 'ico') mimeType = 'image/x-icon';
+
+            const link = document.createElement('a');
+            link.download = 'converted-image.' + (selectedFormat === 'jpeg' ? 'jpg' : selectedFormat);
+            link.href = canvas.toDataURL(mimeType, quality);
+            link.click();
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BG Remover - Smart Features</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #ec4899;
+            --primary-dark: #be185d;
+            --bg-dark: #0f0f23;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 20% 80%, rgba(236, 72, 153, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 20px;
+            margin-right: 16px;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 24px;
+            padding: 50px 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--bg-card);
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(236, 72, 153, 0.05);
+        }
+
+        .upload-area.hidden {
+            display: none;
+        }
+
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            box-shadow: 0 8px 32px rgba(236, 72, 153, 0.3);
+        }
+
+        .upload-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .editor-container {
+            display: none;
+        }
+
+        .editor-container.active {
+            display: block;
+        }
+
+        .canvas-wrapper {
+            background: repeating-conic-gradient(#2a2a2a 0% 25%, #1a1a1a 0% 50%) 50% / 20px 20px;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        #canvas {
+            max-width: 100%;
+            display: block;
+            margin: 0 auto;
+            border-radius: 12px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+
+        .bg-options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .bg-option {
+            aspect-ratio: 1;
+            border-radius: 14px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bg-option:hover,
+        .bg-option.active {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .bg-option.transparent {
+            background: repeating-conic-gradient(#444 0% 25%, #333 0% 50%) 50% / 10px 10px;
+        }
+
+        .control-group {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .control-label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .control-value {
+            font-size: 14px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.4);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 18px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 8px 24px rgba(236, 72, 153, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .processing {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .processing-spinner {
+            width: 60px;
+            height: 60px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a href="index.html" class="back-btn">←</a>
+        <div class="header-title">
+            <div class="header-icon">🎭</div>
+            <h1>BG Remover</h1>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">🎭</div>
+            <div class="upload-title">Select Image</div>
+            <div class="upload-text">Tap to choose a photo</div>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+
+        <div class="processing" id="processing" style="display: none;">
+            <div class="processing-spinner"></div>
+            <div>Removing background...</div>
+        </div>
+
+        <div class="editor-container" id="editorContainer">
+            <div class="canvas-wrapper">
+                <canvas id="canvas"></canvas>
+            </div>
+
+            <div class="section-title">New Background</div>
+            <div class="bg-options">
+                <div class="bg-option transparent active" data-bg="transparent" onclick="selectBg(this)"></div>
+                <div class="bg-option" data-bg="#ffffff" style="background:#fff;" onclick="selectBg(this)"></div>
+                <div class="bg-option" data-bg="#000000" style="background:#000;" onclick="selectBg(this)"></div>
+                <div class="bg-option" data-bg="#ef4444" style="background:#ef4444;" onclick="selectBg(this)"></div>
+                <div class="bg-option" data-bg="#3b82f6" style="background:#3b82f6;" onclick="selectBg(this)"></div>
+                <div class="bg-option" data-bg="#22c55e" style="background:#22c55e;" onclick="selectBg(this)"></div>
+                <div class="bg-option" data-bg="gradient1" style="background:linear-gradient(135deg,#667eea,#764ba2);"
+                    onclick="selectBg(this)"></div>
+                <div class="bg-option" data-bg="gradient2" style="background:linear-gradient(135deg,#f093fb,#f5576c);"
+                    onclick="selectBg(this)"></div>
+            </div>
+
+            <div class="control-group">
+                <div class="control-header">
+                    <span class="control-label">Tolerance</span>
+                    <span class="control-value" id="toleranceValue">30</span>
+                </div>
+                <input type="range" id="tolerance" min="5" max="100" value="30" oninput="updateTolerance()">
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="reprocess()">🔄 Reprocess</button>
+                <button class="btn btn-primary" onclick="downloadImage()">💾 Save PNG</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const editorContainer = document.getElementById('editorContainer');
+        const processing = document.getElementById('processing');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        let originalImage = null;
+        let processedImageData = null;
+        let currentBg = 'transparent';
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    originalImage = new Image();
+                    originalImage.onload = () => {
+                        uploadArea.classList.add('hidden');
+                        processing.style.display = 'block';
+                        setTimeout(() => {
+                            removeBackground();
+                            processing.style.display = 'none';
+                            editorContainer.classList.add('active');
+                        }, 500);
+                    };
+                    originalImage.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function removeBackground() {
+            canvas.width = originalImage.width;
+            canvas.height = originalImage.height;
+            ctx.drawImage(originalImage, 0, 0);
+
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            const tolerance = parseInt(document.getElementById('tolerance').value);
+
+            // Sample background color from corners
+            const bgSamples = [
+                getPixel(data, 0, 0, canvas.width),
+                getPixel(data, canvas.width - 1, 0, canvas.width),
+                getPixel(data, 0, canvas.height - 1, canvas.width),
+                getPixel(data, canvas.width - 1, canvas.height - 1, canvas.width)
+            ];
+
+            const bgColor = averageColor(bgSamples);
+
+            for (let i = 0; i < data.length; i += 4) {
+                const r = data[i];
+                const g = data[i + 1];
+                const b = data[i + 2];
+
+                const diff = Math.sqrt(
+                    Math.pow(r - bgColor.r, 2) +
+                    Math.pow(g - bgColor.g, 2) +
+                    Math.pow(b - bgColor.b, 2)
+                );
+
+                if (diff < tolerance * 2) {
+                    data[i + 3] = 0; // Make transparent
+                }
+            }
+
+            processedImageData = imageData;
+            applyBackground();
+        }
+
+        function getPixel(data, x, y, width) {
+            const i = (y * width + x) * 4;
+            return { r: data[i], g: data[i + 1], b: data[i + 2] };
+        }
+
+        function averageColor(samples) {
+            const sum = samples.reduce((acc, c) => ({
+                r: acc.r + c.r,
+                g: acc.g + c.g,
+                b: acc.b + c.b
+            }), { r: 0, g: 0, b: 0 });
+            return {
+                r: sum.r / samples.length,
+                g: sum.g / samples.length,
+                b: sum.b / samples.length
+            };
+        }
+
+        function selectBg(el) {
+            document.querySelectorAll('.bg-option').forEach(o => o.classList.remove('active'));
+            el.classList.add('active');
+            currentBg = el.dataset.bg;
+            applyBackground();
+        }
+
+        function applyBackground() {
+            if (!processedImageData) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (currentBg === 'transparent') {
+                // Keep transparent
+            } else if (currentBg === 'gradient1') {
+                const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                gradient.addColorStop(0, '#667eea');
+                gradient.addColorStop(1, '#764ba2');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            } else if (currentBg === 'gradient2') {
+                const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                gradient.addColorStop(0, '#f093fb');
+                gradient.addColorStop(1, '#f5576c');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            } else {
+                ctx.fillStyle = currentBg;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            ctx.putImageData(processedImageData, 0, 0);
+        }
+
+        function updateTolerance() {
+            document.getElementById('toleranceValue').textContent = document.getElementById('tolerance').value;
+        }
+
+        function reprocess() {
+            if (originalImage) {
+                removeBackground();
+            }
+        }
+
+        function downloadImage() {
+            const link = document.createElement('a');
+            link.download = 'bg-removed.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+    </script>
+</body>
+
+</html>

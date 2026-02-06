@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Enhance - Smart Features</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #8b5cf6;
+            --primary-dark: #6d28d9;
+            --bg-dark: #0f0f23;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 20px;
+            margin-right: 16px;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 24px;
+            padding: 50px 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--bg-card);
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.05);
+        }
+
+        .upload-area.hidden {
+            display: none;
+        }
+
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            box-shadow: 0 8px 32px rgba(139, 92, 246, 0.3);
+        }
+
+        .upload-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .editor-container {
+            display: none;
+        }
+
+        .editor-container.active {
+            display: block;
+        }
+
+        .preview-card {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .preview-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #previewImage {
+            max-width: 100%;
+            border-radius: 12px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+
+        .enhance-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .enhance-btn {
+            padding: 18px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .enhance-btn:hover {
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .enhance-btn.active {
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.2);
+        }
+
+        .enhance-btn-icon {
+            font-size: 28px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .enhance-btn-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .enhance-btn-desc {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 18px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 8px 24px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a href="index.html" class="back-btn">←</a>
+        <div class="header-title">
+            <div class="header-icon">✨</div>
+            <h1>Image Enhance</h1>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">✨</div>
+            <div class="upload-title">Select Image</div>
+            <div class="upload-text">Tap to choose a photo to enhance</div>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+
+        <div class="editor-container" id="editorContainer">
+            <div class="preview-card">
+                <div class="preview-label">Enhanced Preview</div>
+                <canvas id="canvas" style="display:none;"></canvas>
+                <img id="previewImage" src="" alt="Preview">
+            </div>
+
+            <div class="section-title">Enhancement Options</div>
+            <div class="enhance-options">
+                <button class="enhance-btn active" onclick="applyEnhancement('auto', this)">
+                    <span class="enhance-btn-icon">🔮</span>
+                    <div class="enhance-btn-name">Auto Enhance</div>
+                    <div class="enhance-btn-desc">AI optimized</div>
+                </button>
+                <button class="enhance-btn" onclick="applyEnhancement('vivid', this)">
+                    <span class="enhance-btn-icon">🎨</span>
+                    <div class="enhance-btn-name">Vivid Colors</div>
+                    <div class="enhance-btn-desc">Pop colors</div>
+                </button>
+                <button class="enhance-btn" onclick="applyEnhancement('clarity', this)">
+                    <span class="enhance-btn-icon">💎</span>
+                    <div class="enhance-btn-name">Clarity</div>
+                    <div class="enhance-btn-desc">Sharpen details</div>
+                </button>
+                <button class="enhance-btn" onclick="applyEnhancement('warm', this)">
+                    <span class="enhance-btn-icon">☀️</span>
+                    <div class="enhance-btn-name">Warm Tone</div>
+                    <div class="enhance-btn-desc">Golden hour</div>
+                </button>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="resetImage()">Reset</button>
+                <button class="btn btn-primary" onclick="downloadImage()">💾 Save Image</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const editorContainer = document.getElementById('editorContainer');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const previewImage = document.getElementById('previewImage');
+
+        let originalImage = null;
+        let currentEnhancement = 'auto';
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    originalImage = new Image();
+                    originalImage.onload = () => {
+                        uploadArea.classList.add('hidden');
+                        editorContainer.classList.add('active');
+                        applyEnhancement('auto', document.querySelector('.enhance-btn'));
+                    };
+                    originalImage.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function applyEnhancement(type, btn) {
+            currentEnhancement = type;
+            document.querySelectorAll('.enhance-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            canvas.width = originalImage.width;
+            canvas.height = originalImage.height;
+            ctx.drawImage(originalImage, 0, 0);
+
+            let filterString = '';
+            switch (type) {
+                case 'auto':
+                    filterString = 'brightness(110%) contrast(110%) saturate(115%)';
+                    break;
+                case 'vivid':
+                    filterString = 'brightness(105%) contrast(115%) saturate(140%)';
+                    break;
+                case 'clarity':
+                    filterString = 'brightness(102%) contrast(130%) saturate(105%)';
+                    break;
+                case 'warm':
+                    filterString = 'brightness(108%) contrast(105%) saturate(120%) sepia(20%)';
+                    break;
+            }
+
+            ctx.filter = filterString;
+            ctx.drawImage(originalImage, 0, 0);
+            previewImage.src = canvas.toDataURL('image/jpeg', 0.95);
+            previewImage.style.filter = filterString;
+        }
+
+        function resetImage() {
+            if (originalImage) {
+                previewImage.src = originalImage.src;
+                previewImage.style.filter = 'none';
+                document.querySelectorAll('.enhance-btn').forEach(b => b.classList.remove('active'));
+            }
+        }
+
+        function downloadImage() {
+            canvas.width = originalImage.width;
+            canvas.height = originalImage.height;
+
+            let filterString = '';
+            switch (currentEnhancement) {
+                case 'auto':
+                    filterString = 'brightness(110%) contrast(110%) saturate(115%)';
+                    break;
+                case 'vivid':
+                    filterString = 'brightness(105%) contrast(115%) saturate(140%)';
+                    break;
+                case 'clarity':
+                    filterString = 'brightness(102%) contrast(130%) saturate(105%)';
+                    break;
+                case 'warm':
+                    filterString = 'brightness(108%) contrast(105%) saturate(120%) sepia(20%)';
+                    break;
+            }
+
+            ctx.filter = filterString;
+            ctx.drawImage(originalImage, 0, 0);
+
+            const link = document.createElement('a');
+            link.download = 'enhanced-image.jpg';
+            link.href = canvas.toDataURL('image/jpeg', 0.95);
+            link.click();
+        }
+    </script>
+</body>
+
+</html>

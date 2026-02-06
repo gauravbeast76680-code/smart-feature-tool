@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel to PDF - Smart Features</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.1/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #059669;
+            --primary-dark: #047857;
+            --bg-dark: #0f0f23;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 70% 70%, rgba(5, 150, 105, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 20px;
+            margin-right: 16px;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 24px;
+            padding: 50px 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--bg-card);
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+        }
+
+        .upload-area.hidden {
+            display: none;
+        }
+
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            box-shadow: 0 8px 32px rgba(5, 150, 105, 0.3);
+        }
+
+        .upload-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .processing {
+            text-align: center;
+            padding: 60px 20px;
+            display: none;
+        }
+
+        .processing.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .editor-container {
+            display: none;
+        }
+
+        .editor-container.active {
+            display: block;
+        }
+
+        .preview-wrapper {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .preview-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .preview-title {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .sheet-selector {
+            padding: 8px 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .table-preview {
+            overflow-x: auto;
+            max-height: 250px;
+            padding: 12px;
+        }
+
+        .table-preview table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .table-preview th,
+        .table-preview td {
+            padding: 8px 12px;
+            text-align: left;
+            border: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .table-preview th {
+            background: rgba(5, 150, 105, 0.2);
+            font-weight: 600;
+        }
+
+        .table-preview tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .file-info {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .option-group {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .option-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 14px;
+            font-family: inherit;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 8px 24px rgba(5, 150, 105, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .new-btn {
+            width: 100%;
+            margin-top: 12px;
+            padding: 14px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a href="index.html" class="back-btn">←</a>
+        <div class="header-title">
+            <div class="header-icon">📊</div>
+            <h1>Excel to PDF</h1>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📊</div>
+            <div class="upload-title">Select Excel File</div>
+            <div class="upload-text">.xlsx, .xls files supported</div>
+            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
+        </div>
+
+        <div class="processing" id="processing">
+            <div class="spinner"></div>
+            <div>Reading spreadsheet...</div>
+        </div>
+
+        <div class="editor-container" id="editorContainer">
+            <div class="preview-wrapper">
+                <div class="preview-header">
+                    <span class="preview-title">📊 Data Preview</span>
+                    <select class="sheet-selector" id="sheetSelector" onchange="changeSheet()"></select>
+                </div>
+                <div class="table-preview" id="tablePreview"></div>
+            </div>
+
+            <div class="file-info">
+                <div class="info-item">
+                    <div class="info-label">Sheets</div>
+                    <div class="info-value" id="sheetCount">0</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Rows</div>
+                    <div class="info-value" id="rowCount">0</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Columns</div>
+                    <div class="info-value" id="colCount">0</div>
+                </div>
+            </div>
+
+            <div class="section-title">PDF Options</div>
+            <div class="options-grid">
+                <div class="option-group">
+                    <label class="option-label">Orientation</label>
+                    <select id="orientation">
+                        <option value="landscape" selected>Landscape</option>
+                        <option value="portrait">Portrait</option>
+                    </select>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Page Size</label>
+                    <select id="pageSize">
+                        <option value="a4" selected>A4</option>
+                        <option value="letter">Letter</option>
+                        <option value="legal">Legal</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn" onclick="convertToPdf()">📥 Convert to PDF</button>
+
+            <button class="new-btn" onclick="resetTool()">↺ Convert Another File</button>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const processing = document.getElementById('processing');
+        const editorContainer = document.getElementById('editorContainer');
+        const sheetSelector = document.getElementById('sheetSelector');
+        const tablePreview = document.getElementById('tablePreview');
+
+        let workbook = null;
+        let currentSheetData = [];
+        let originalFileName = '';
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                originalFileName = file.name.replace(/\.[^/.]+$/, '');
+                uploadArea.classList.add('hidden');
+                processing.classList.add('active');
+
+                try {
+                    const arrayBuffer = await file.arrayBuffer();
+                    workbook = XLSX.read(arrayBuffer, { type: 'array' });
+
+                    // Populate sheet selector
+                    sheetSelector.innerHTML = '';
+                    workbook.SheetNames.forEach((name, index) => {
+                        const option = document.createElement('option');
+                        option.value = index;
+                        option.textContent = name;
+                        sheetSelector.appendChild(option);
+                    });
+
+                    document.getElementById('sheetCount').textContent = workbook.SheetNames.length;
+
+                    changeSheet();
+
+                    processing.classList.remove('active');
+                    editorContainer.classList.add('active');
+                } catch (error) {
+                    alert('Error reading file: ' + error.message);
+                    processing.classList.remove('active');
+                    uploadArea.classList.remove('hidden');
+                }
+            }
+        });
+
+        function changeSheet() {
+            const sheetIndex = parseInt(sheetSelector.value);
+            const sheetName = workbook.SheetNames[sheetIndex];
+            const worksheet = workbook.Sheets[sheetName];
+
+            currentSheetData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+
+            if (currentSheetData.length === 0) {
+                tablePreview.innerHTML = '<p style="padding:20px;text-align:center;color:var(--text-secondary)">No data in this sheet</p>';
+                return;
+            }
+
+            document.getElementById('rowCount').textContent = currentSheetData.length;
+            document.getElementById('colCount').textContent = currentSheetData[0]?.length || 0;
+
+            // Build table preview
+            let html = '<table>';
+
+            // Header row
+            if (currentSheetData[0]) {
+                html += '<tr>';
+                currentSheetData[0].forEach(cell => {
+                    html += `<th>${escapeHtml(cell || '')}</th>`;
+                });
+                html += '</tr>';
+            }
+
+            // Data rows (show first 10)
+            for (let i = 1; i < Math.min(currentSheetData.length, 11); i++) {
+                html += '<tr>';
+                currentSheetData[i]?.forEach(cell => {
+                    html += `<td>${escapeHtml(cell || '')}</td>`;
+                });
+                html += '</tr>';
+            }
+
+            if (currentSheetData.length > 11) {
+                html += `<tr><td colspan="${currentSheetData[0]?.length}" style="text-align:center;color:var(--text-secondary)">... and ${currentSheetData.length - 11} more rows</td></tr>`;
+            }
+
+            html += '</table>';
+            tablePreview.innerHTML = html;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = String(text);
+            return div.innerHTML;
+        }
+
+        function convertToPdf() {
+            const { jsPDF } = window.jspdf;
+            const orientation = document.getElementById('orientation').value;
+            const pageSize = document.getElementById('pageSize').value;
+
+            const doc = new jsPDF({
+                orientation: orientation,
+                format: pageSize,
+                unit: 'mm'
+            });
+
+            if (currentSheetData.length === 0) {
+                alert('No data to convert');
+                return;
+            }
+
+            const headers = currentSheetData[0] || [];
+            const body = currentSheetData.slice(1);
+
+            doc.autoTable({
+                head: [headers],
+                body: body,
+                startY: 20,
+                styles: {
+                    fontSize: 9,
+                    cellPadding: 3
+                },
+                headStyles: {
+                    fillColor: [5, 150, 105],
+                    textColor: 255,
+                    fontStyle: 'bold'
+                },
+                alternateRowStyles: {
+                    fillColor: [245, 245, 245]
+                },
+                margin: { top: 20, right: 10, bottom: 20, left: 10 }
+            });
+
+            doc.save(originalFileName + '.pdf');
+        }
+
+        function resetTool() {
+            uploadArea.classList.remove('hidden');
+            editorContainer.classList.remove('active');
+            fileInput.value = '';
+            workbook = null;
+            currentSheetData = [];
+        }
+    </script>
+</body>
+
+</html>

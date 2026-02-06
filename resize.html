@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resize - Smart Features</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #06b6d4;
+            --primary-dark: #0891b2;
+            --bg-dark: #0f0f23;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 20px;
+            margin-right: 16px;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 24px;
+            padding: 50px 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--bg-card);
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(6, 182, 212, 0.05);
+        }
+
+        .upload-area.hidden {
+            display: none;
+        }
+
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            box-shadow: 0 8px 32px rgba(6, 182, 212, 0.3);
+        }
+
+        .upload-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .editor-container {
+            display: none;
+        }
+
+        .editor-container.active {
+            display: block;
+        }
+
+        .preview-card {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        #previewImage {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .image-info {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .info-value {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+
+        .dimension-inputs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+
+        .dimension-input {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .dimension-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .dimension-input input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 16px;
+            font-family: inherit;
+            text-align: center;
+            outline: none;
+        }
+
+        .dimension-input input:focus {
+            border-color: var(--primary);
+        }
+
+        .lock-btn {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            color: var(--text);
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .lock-btn.active {
+            background: rgba(6, 182, 212, 0.2);
+            border-color: var(--primary);
+        }
+
+        .presets-scroll {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 0 16px;
+            margin-bottom: 16px;
+            scrollbar-width: none;
+        }
+
+        .presets-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .preset-btn {
+            padding: 12px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .preset-btn:hover,
+        .preset-btn.active {
+            background: rgba(6, 182, 212, 0.2);
+            border-color: var(--primary);
+        }
+
+        .control-group {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .control-label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .control-value {
+            font-size: 14px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            cursor: pointer;
+        }
+
+        .output-info {
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .output-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .output-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 8px 24px rgba(6, 182, 212, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a href="index.html" class="back-btn">←</a>
+        <div class="header-title">
+            <div class="header-icon">📐</div>
+            <h1>Resize</h1>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📐</div>
+            <div class="upload-title">Select Image</div>
+            <div class="upload-text">Tap to choose a photo to resize</div>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+
+        <div class="editor-container" id="editorContainer">
+            <div class="preview-card">
+                <img id="previewImage" src="" alt="Preview">
+                <div class="image-info">
+                    <div class="info-item">
+                        <span>Original:</span>
+                        <span class="info-value" id="originalSize">0 x 0</span>
+                    </div>
+                    <div class="info-item">
+                        <span>Size:</span>
+                        <span class="info-value" id="fileSize">0 KB</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">New Dimensions</div>
+            <div class="dimension-inputs">
+                <div class="dimension-input">
+                    <label class="dimension-label">Width (px)</label>
+                    <input type="number" id="newWidth" placeholder="Width" oninput="updateDimensions('width')">
+                </div>
+                <button class="lock-btn active" id="lockBtn" onclick="toggleLock()">🔗</button>
+                <div class="dimension-input">
+                    <label class="dimension-label">Height (px)</label>
+                    <input type="number" id="newHeight" placeholder="Height" oninput="updateDimensions('height')">
+                </div>
+            </div>
+
+            <div class="section-title">Presets</div>
+            <div class="presets-scroll">
+                <button class="preset-btn" onclick="applyPreset(50)">50%</button>
+                <button class="preset-btn" onclick="applyPreset(75)">75%</button>
+                <button class="preset-btn active" onclick="applyPreset(100)">100%</button>
+                <button class="preset-btn" onclick="applyPreset(150)">150%</button>
+                <button class="preset-btn" onclick="applyPreset(200)">200%</button>
+                <button class="preset-btn" onclick="setPresetSize(1920, 1080)">1920×1080</button>
+                <button class="preset-btn" onclick="setPresetSize(1280, 720)">1280×720</button>
+                <button class="preset-btn" onclick="setPresetSize(800, 600)">800×600</button>
+            </div>
+
+            <div class="control-group">
+                <div class="control-header">
+                    <span class="control-label">Quality</span>
+                    <span class="control-value" id="qualityValue">85%</span>
+                </div>
+                <input type="range" id="quality" min="10" max="100" value="85" oninput="updateQuality()">
+            </div>
+
+            <div class="output-info">
+                <div class="output-label">Estimated Output</div>
+                <div class="output-value" id="estimatedSize">~0 KB</div>
+            </div>
+
+            <button class="btn" onclick="downloadImage()">💾 Save Resized Image</button>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const editorContainer = document.getElementById('editorContainer');
+        const previewImage = document.getElementById('previewImage');
+
+        let originalImage = null;
+        let originalWidth = 0;
+        let originalHeight = 0;
+        let aspectLocked = true;
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    originalImage = new Image();
+                    originalImage.onload = () => {
+                        uploadArea.classList.add('hidden');
+                        editorContainer.classList.add('active');
+
+                        originalWidth = originalImage.width;
+                        originalHeight = originalImage.height;
+
+                        previewImage.src = event.target.result;
+                        document.getElementById('originalSize').textContent = `${originalWidth} × ${originalHeight}`;
+                        document.getElementById('fileSize').textContent = formatSize(file.size);
+
+                        document.getElementById('newWidth').value = originalWidth;
+                        document.getElementById('newHeight').value = originalHeight;
+
+                        updateEstimate();
+                    };
+                    originalImage.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / 1048576).toFixed(1) + ' MB';
+        }
+
+        function toggleLock() {
+            aspectLocked = !aspectLocked;
+            const lockBtn = document.getElementById('lockBtn');
+            lockBtn.classList.toggle('active', aspectLocked);
+            lockBtn.textContent = aspectLocked ? '🔗' : '🔓';
+        }
+
+        function updateDimensions(changed) {
+            if (!aspectLocked || !originalWidth) return;
+
+            const ratio = originalWidth / originalHeight;
+            const width = document.getElementById('newWidth');
+            const height = document.getElementById('newHeight');
+
+            if (changed === 'width') {
+                height.value = Math.round(width.value / ratio);
+            } else {
+                width.value = Math.round(height.value * ratio);
+            }
+
+            updateEstimate();
+        }
+
+        function applyPreset(percentage) {
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.getElementById('newWidth').value = Math.round(originalWidth * percentage / 100);
+            document.getElementById('newHeight').value = Math.round(originalHeight * percentage / 100);
+
+            updateEstimate();
+        }
+
+        function setPresetSize(w, h) {
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.getElementById('newWidth').value = w;
+            document.getElementById('newHeight').value = h;
+
+            updateEstimate();
+        }
+
+        function updateQuality() {
+            document.getElementById('qualityValue').textContent = document.getElementById('quality').value + '%';
+            updateEstimate();
+        }
+
+        function updateEstimate() {
+            const w = parseInt(document.getElementById('newWidth').value) || 0;
+            const h = parseInt(document.getElementById('newHeight').value) || 0;
+            const q = parseInt(document.getElementById('quality').value) / 100;
+
+            const estimatedBytes = w * h * 3 * q * 0.15;
+            document.getElementById('estimatedSize').textContent = '~' + formatSize(estimatedBytes);
+        }
+
+        function downloadImage() {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = parseInt(document.getElementById('newWidth').value);
+            canvas.height = parseInt(document.getElementById('newHeight').value);
+
+            ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
+
+            const quality = parseInt(document.getElementById('quality').value) / 100;
+
+            const link = document.createElement('a');
+            link.download = 'resized-image.jpg';
+            link.href = canvas.toDataURL('image/jpeg', quality);
+            link.click();
+        }
+    </script>
+</body>
+
+</html>
